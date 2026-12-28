@@ -10,8 +10,9 @@ with the lambda, the amber star and the parentheses.
 | `logo-on-light.svg` | the same logo with a slate lambda, for light backgrounds |
 | `logo-small.svg` | the logo with fewer pieces, for 40 pixels and below on dark backgrounds |
 | `wordmark.svg`, `wordmark-on-light.svg` | the logo beside the name |
-| `avatar.png` | the 3D logo on a dark square, for profile pictures |
+| `avatar.png` | the 3D logo from the front on a dark square, for profile pictures |
 | `3d/logo.png` | the 3D version as a picture, 1400 pixels square on a transparent ground |
+| `3d/logo-straight.png` | the same picture seen from the front, which stays clearer at small sizes |
 | `3d/logo.usdz` | the 3D model for macOS and iOS, which Quick Look opens |
 | `3d/logo.glb` | the 3D model for the web and most 3D programs |
 | `3d/logo.py` | the script that draws the flat logos and the 3D versions |
@@ -27,6 +28,7 @@ the repository root. The 3D step needs Blender 5.2, and the name needs
 ```sh
 python3 assets/logo/3d/logo.py
 blender -b --factory-startup -P assets/logo/3d/logo.py
+blender -b --factory-startup -P assets/logo/3d/logo.py -- --straight
 python3 assets/logo/wordmark.py PATH/TO/Inter-SemiBold.otf
 ```
 

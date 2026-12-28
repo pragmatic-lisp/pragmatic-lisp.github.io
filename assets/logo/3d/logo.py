@@ -9,6 +9,8 @@
 #
 #   blender -b --factory-startup -P assets/logo/3d/logo.py -- [OUT] [SIZE]
 #
+# Add --straight to write only logo-straight.png, seen from the front.
+#
 # y points up, and the logo is a little over three units tall.
 import math, os, sys
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -77,7 +79,8 @@ except ImportError: flat(); sys.exit()
 # --- 3D, inside Blender ----------------------------------------------------
 from mathutils import Vector
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-out=os.path.join(os.path.abspath(args[0]) if args else HERE,'logo')
+straight='--straight' in args; args=[a for a in args if a!='--straight']
+out=os.path.join(os.path.abspath(args[0]) if args else HERE,'logo-straight' if straight else 'logo')
 res=int(args[1]) if len(args)>1 else 1400
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -113,7 +116,7 @@ def build(q):
     o=bpy.data.objects.new('roof',m); o.location.z=q['z']; o.parent=root; sc.collection.objects.link(o)
     b=o.modifiers.new('b','BEVEL'); b.width=.012; b.segments=2; b.limit_method='ANGLE'; b.angle_limit=.15
 for q in logo(): build(q)
-rot=(math.radians(-14),math.radians(-24),0); lens=70; dist=11.5
+rot=(0,0,0) if straight else (math.radians(-14),math.radians(-24),0); lens=70; dist=11.5
 root.rotation_euler=rot
 bpy.context.view_layer.update()
 cam=bpy.data.cameras.new('c'); cam.lens=lens; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
@@ -142,6 +145,7 @@ for _ in range(3):
     cam.lens*=.84/max(max(xs)-min(xs),max(ys)-min(ys))
 sc.render.filepath=out+'.png'
 bpy.ops.render.render(write_still=True)
+if straight: sys.exit()
 bpy.ops.object.select_all(action='DESELECT')
 for o in root.children: o.select_set(True); bpy.context.view_layer.objects.active=o
 bpy.ops.object.convert(target='MESH')
